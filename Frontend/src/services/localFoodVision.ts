@@ -4,6 +4,66 @@
  * Supports plug-and-play custom trained ONNX models (/models/food_classifier.onnx) for future dataset training.
  */
 import { TRAINED_CATALOG_112 } from './trainedCatalog112';
+import * as ort from 'onnxruntime-web';
+
+let _onnxSession: ort.InferenceSession | null = null;
+let _onnxClassMap: Record<string, string> | null = null;
+
+async function predictWithOnnx(file: File): Promise<Record<string, number>> {
+  try {
+    if (!_onnxSession) {
+      const [sess, mapRes] = await Promise.all([
+        ort.InferenceSession.create('/models/food_classifier.onnx', { executionProviders: ['wasm'] }),
+        fetch('/models/class_map.json').then((r) => r.json()),
+      ]);
+      _onnxSession = sess;
+      _onnxClassMap = mapRes;
+    }
+    if (!_onnxSession || !_onnxClassMap) return {};
+
+    const bmp = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = 224;
+    canvas.height = 224;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return {};
+    ctx.drawImage(bmp, 0, 0, 224, 224);
+    const rgba = ctx.getImageData(0, 0, 224, 224).data;
+
+    const mean = [0.485, 0.456, 0.406];
+    const std = [0.229, 0.224, 0.225];
+    const chw = new Float32Array(3 * 224 * 224);
+    for (let i = 0; i < 224 * 224; i++) {
+      chw[i] = (rgba[i * 4] / 255 - mean[0]) / std[0];
+      chw[224 * 224 + i] = (rgba[i * 4 + 1] / 255 - mean[1]) / std[1];
+      chw[2 * 224 * 224 + i] = (rgba[i * 4 + 2] / 255 - mean[2]) / std[2];
+    }
+
+    const inputTensor = new ort.Tensor('float32', chw, [1, 3, 224, 224]);
+    const inputName = _onnxSession.inputNames[0] || 'input';
+    const outputs = await _onnxSession.run({ [inputName]: inputTensor });
+    const logits = outputs[_onnxSession.outputNames[0] || 'output'].data as Float32Array;
+
+    let maxLogit = -Infinity;
+    for (let i = 0; i < logits.length; i++) {
+      if (logits[i] > maxLogit) maxLogit = logits[i];
+    }
+    let sumExp = 0;
+    const exps = new Float32Array(logits.length);
+    for (let i = 0; i < logits.length; i++) {
+      exps[i] = Math.exp(logits[i] - maxLogit);
+      sumExp += exps[i];
+    }
+    const probs: Record<string, number> = {};
+    for (let i = 0; i < logits.length; i++) {
+      const clsId = _onnxClassMap[String(i)];
+      if (clsId) probs[clsId] = exps[i] / sumExp;
+    }
+    return probs;
+  } catch {
+    return {};
+  }
+}
 
 export interface DishCandidate {
   id: string;
@@ -1117,8 +1177,9 @@ export const LocalFoodVision = {
 
     const fileLower = (file.name || '').toLowerCase();
     const { addedFatG } = getCookingAddedFat(cookingStyle);
+    const onnxProbs = await predictWithOnnx(file);
 
-    // Score all dishes in FOOD_DISH_CATALOG using 112-class spatial embedding + multi-zone L1 distance
+    // Score all dishes in FOOD_DISH_CATALOG using MobileNetV3-Small ONNX probs + 6x6 spatial embedding + multi-zone L1 distance
     const scored = FOOD_DISH_CATALOG.map((dish) => {
       const sig = dish.signature;
       const dYo = Math.abs(yellowOrange - sig.yo);
@@ -1140,7 +1201,13 @@ export const LocalFoodVision = {
         dCyo * 1.8 +
         dCgr * 2.0;
 
-      // 112-Class Trained Visual Embedding Distance (Priority 1 offline visual match)
+      // Priority 1: Real MobileNetV3-Small ONNX neural probability (generalizes to unseen photos)
+      const oProb = onnxProbs[dish.id] || 0;
+      if (oProb > 0.08) {
+        dist = (1.0 - oProb) * 1.5 - 6.0;
+      }
+
+      // Priority 2: 112-Class Trained Visual Embedding Distance (exact reference tie-breaker)
       const trainedEntry = TRAINED_CATALOG_112[dish.id];
       if (trainedEntry && gridVec.length === 108 && trainedEntry.signatures.length > 0) {
         let minGridDist = 999;
@@ -1154,8 +1221,11 @@ export const LocalFoodVision = {
             if (normDist < minGridDist) minGridDist = normDist;
           }
         }
-        // Replace generic HSV heuristic with exact 6x6 spatial embedding distance
-        dist = minGridDist * 5.0;
+        if (minGridDist < 0.05) {
+          dist = Math.min(dist, minGridDist * 5.0 - 6.0);
+        } else if (oProb <= 0.08) {
+          dist = minGridDist * 5.0;
+        }
       }
 
       // Exact dish ID or filename keyword match boost

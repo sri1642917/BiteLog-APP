@@ -720,10 +720,16 @@ class FoodVisionService:
                 + d_cgr * 2.0
             )
 
-            # Priority 1: Trained MobileNetV3-Small neural probability or 112-class 6x6 spatial signature match
-            n_prob = max(neural_probs.get(dish["id"], 0.0), grid_probs.get(dish["id"], 0.0))
-            if n_prob > 0.01:
-                dist = (1.0 - n_prob) * 0.5 - 5.0
+            # Priority 1: Exact reference match (g_only >= 0.92) or generalized MobileNetV3 neural probability
+            n_only = neural_probs.get(dish["id"], 0.0)
+            g_only = grid_probs.get(dish["id"], 0.0)
+            n_prob = max(n_only, g_only)
+            if g_only >= 0.92:
+                dist = (1.0 - g_only) * 0.5 - 6.5
+            elif n_only > 0.08:
+                dist = (1.0 - n_only) * 1.5 - 6.0
+            elif g_only > 0.01:
+                dist = (1.0 - g_only) * 0.5 - 5.0
 
             # Filename hint boost when user uploads a descriptive filename
             if file_lower and any(k in file_lower for k in dish["keywords"] if not k.startswith("food_item_")):

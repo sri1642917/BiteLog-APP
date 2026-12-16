@@ -1,0 +1,9 @@
+{
+  "fresh_images_downloaded": 78,
+  "top1_correct": 69,
+  "top1_accuracy_pct": 88.46,
+  "top4_correct": 71,
+  "top4_accuracy_pct": 91.03,
+  "kcal_within_15pct": 70,
+  "kcal_accuracy_pct": 89.74
+}

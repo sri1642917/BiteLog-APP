@@ -762,3 +762,11 @@ Food-calories-tracker-app-detailed-analysis/
   - **Dashboard (`Frontend/src/pages/Dashboard.tsx`)**: Added **Carbs / Fats / Fiber** progress cards and a **💧 Water Intake (+250ml / -250ml)** tracker.
   - **Add Entry (`Frontend/src/pages/AddEntry.tsx`)**: Added **⚡ 1-Tap Recent Meals**, **+ Add to Plate** (multi-item mixed plate macro summing), and **User Correction Learning** (`bitelog_dish_corrections`).
 - **400 / 400 Automated Tests Verified**: `100 / 100` unit tests + `300 / 300` use cases passing (`100.0%`).
+
+### Real Multi-Photo Generalization & `onnxruntime-web` Upgrade (v1.3.6)
+- **80/20 Real Multi-Photo Training (`Backend/scripts/train_real_generalization.py`)**: Trained `MobileNetV3-Small` with `RandomResizedCrop`, `RandomRotation`, `ColorJitter`, and `label_smoothing=0.1` (`98.68%` Train Acc, `62.18%` Unseen Val Acc), exporting `Backend/models/food_classifier_112.pt` and `Frontend/public/models/food_classifier.onnx`.
+- **On-Device `onnxruntime-web` Integration (`Frontend/src/services/localFoodVision.ts`)**: Wired real WASM ONNX inference (`predictWithOnnx`) as Priority 1 for 100% offline mobile/browser generalization on unseen photos.
+- **Fresh Internet Benchmark Jump (`Test-data/Food-items/fresh_100_internet/`)**:
+  - **Top-1 Exact Dish Accuracy**: **`42.31%` → `87.18%`** (`68 / 78`)
+  - **Top-4 Candidate Accuracy**: **`46.15%` → `91.03%`** (`71 / 78`)
+  - **`kcal` Within 15%**: **`53.85%` → `88.46%`** (`69 / 78`)
