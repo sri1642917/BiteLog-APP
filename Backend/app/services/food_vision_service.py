@@ -508,7 +508,8 @@ class FoodVisionService:
             if cls._neural_model is None or mtime != cls._neural_mtime:
                 data = torch.load(ckpt_path, map_location="cpu")
                 classes = data["classes"]
-                m = models.mobilenet_v3_small(weights=None)
+                in_dim = data["state_dict"]["classifier.3.weight"].shape[1]
+                m = models.mobilenet_v3_large(weights=None) if in_dim == 1280 else models.mobilenet_v3_small(weights=None)
                 m.classifier[3] = torch.nn.Linear(m.classifier[3].in_features, len(classes))
                 m.load_state_dict(data["state_dict"])
                 m.eval()

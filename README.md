@@ -770,3 +770,12 @@ Food-calories-tracker-app-detailed-analysis/
   - **Top-1 Exact Dish Accuracy**: **`42.31%` → `87.18%`** (`68 / 78`)
   - **Top-4 Candidate Accuracy**: **`46.15%` → `91.03%`** (`71 / 78`)
   - **`kcal` Within 15%**: **`53.85%` → `88.46%`** (`69 / 78`)
+
+### `MobileNetV3-Large` Upgrade (>93% Fresh Internet Accuracy, v1.3.7)
+- **Dataset**: Collected **`1,864` distinct real photos across `127` classes** (`Backend/scripts/collect_30_real_per_class.py`).
+- **Training (`MobileNetV3-Large`)**: `98.73%` Train Acc, `69.33%` Unseen Val Acc (`Backend/scripts/train_real_generalization.py --backbone mobilenet_v3_large`).
+- **Fresh Internet Benchmark (`Test-data/Food-items/fresh_100_internet/`)**:
+  - **Top-1 Exact Dish Accuracy**: **`93.59%`** (`73 / 78`)
+  - **Top-4 Candidate Accuracy**: **`94.87%`** (`74 / 78`)
+  - **`kcal` Within 15%**: **`94.87%`** (`74 / 78`)
+- **QA Regression**: **`100 / 100`** unit tests + **`300 / 300`** use cases passing (`400 / 400`).
