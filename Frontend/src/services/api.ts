@@ -174,8 +174,8 @@ export const api = {
       if (isJsonResponse(res)) {
         const serverRes = await res.json();
         return {
-          ...serverRes,
           ...localRes,
+          ...serverRes,
         };
       }
     } catch {
@@ -201,8 +201,8 @@ export const api = {
       if (isJsonResponse(res)) {
         const serverRes = await res.json();
         return {
-          ...serverRes,
           ...localRes,
+          ...serverRes,
         };
       }
     } catch {}

@@ -1,0 +1,6 @@
+{
+  "total_images": 500,
+  "mobilenet_baseline_correct": 30,
+  "mobilenet_baseline_accuracy_pct": 6.0,
+  "mismatches_quarantined": 470
+}

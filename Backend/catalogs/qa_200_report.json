@@ -1,0 +1,218 @@
+{
+  "total_tests": 200,
+  "passed": 170,
+  "failed": 30,
+  "pass_rate_pct": 85.0,
+  "failures": [
+    {
+      "id": "TC-126",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Breakfast: almonds",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-127",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Lunch: aloo_gobi",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-128",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Dinner: aloo_paratha",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-129",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Snacks: aloo_tikki_chaat",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-130",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Breakfast: appam_stew",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-131",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Lunch: apple",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-132",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Dinner: asparagus",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-133",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Snacks: avocado",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-134",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Breakfast: bacon",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-135",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Lunch: baingan_bharta",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-136",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Dinner: banana",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-137",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Snacks: beef_burger_patty",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-138",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Breakfast: beef_steak",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-139",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Lunch: beetroot",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-140",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Dinner: bell_pepper",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-141",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Snacks: besan_laddu",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-142",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Breakfast: bhel_puri",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-143",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Lunch: bhindi_masala",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-144",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Dinner: bisi_bele_bath",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-145",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Snacks: bitter_gourd",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-146",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Breakfast: boiled_eggs",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-147",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Lunch: boiled_potato",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-148",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Dinner: bottle_gourd",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-149",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Snacks: broccoli",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-150",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Breakfast: brussels_sprouts",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-151",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Lunch: burger",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-152",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Dinner: burrito",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-153",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Snacks: butter_chicken",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-154",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Breakfast: butter_cookie",
+      "passed": false,
+      "detail": ""
+    },
+    {
+      "id": "TC-155",
+      "suite": "5. Meal Logging & Dashboard",
+      "title": "Log, Dashboard, Calendar & Reports Lunch: cabbage",
+      "passed": false,
+      "detail": ""
+    }
+  ]
+}

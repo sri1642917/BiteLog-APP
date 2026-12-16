@@ -160,11 +160,11 @@ export const AddEntry: React.FC = () => {
     }
     setConfidenceBadge(res.confidence_level || 'High • 94% Calibrated Match');
 
-    setCalories(res.calories_kcal.toString());
-    setProtein(res.protein_g.toString());
-    setCarbs(res.carbs_g.toString());
-    setFats(res.fats_g.toString());
-    setFiber(res.fiber_g.toString());
+    setCalories(Math.round(res.calories_kcal).toString());
+    setProtein(Number(res.protein_g.toFixed(1)).toString());
+    setCarbs(Number(res.carbs_g.toFixed(1)).toString());
+    setFats(Number(res.fats_g.toFixed(1)).toString());
+    setFiber(Number(res.fiber_g.toFixed(1)).toString());
 
     setCalorieRange(res.calorie_range_str);
     setAvgCalories(res.calories_kcal);
@@ -237,11 +237,11 @@ export const AddEntry: React.FC = () => {
       if (res.serving_unit === 'scoop' && liquidType !== 'water') {
         recalculatePacketTotals(qty, res.serving_unit, liquidType, liquidMl, res.base_per_serving);
       } else {
-        setCalories(res.calories_kcal.toString());
-        setProtein(res.protein_g.toString());
-        setCarbs(res.carbs_g.toString());
-        setFats(res.fats_g.toString());
-        setFiber(res.fiber_g.toString());
+        setCalories(Math.round(res.calories_kcal).toString());
+        setProtein(Number(res.protein_g.toFixed(1)).toString());
+        setCarbs(Number(res.carbs_g.toFixed(1)).toString());
+        setFats(Number(res.fats_g.toFixed(1)).toString());
+        setFiber(Number(res.fiber_g.toFixed(1)).toString());
 
         setCalorieRange(res.calorie_range_str);
         setAvgCalories(res.calories_kcal);
@@ -402,6 +402,21 @@ export const AddEntry: React.FC = () => {
       setEditFib((enrichedSaved.fiber_g || 0).toString());
       setEditMeal((enrichedSaved.meal_type as MealCategory) || mealCategory);
       setSuccessMsg(`✓ Logged "${resolvedFoodName}" to ${mealCategory}!`);
+
+      // Save to 1-Tap Recent / Favorite Meals strip
+      try {
+        const recentRaw = JSON.parse(localStorage.getItem('bitelog_recent_meals') || '[]');
+        const nextItem = {
+          name: resolvedFoodName,
+          kcal: Math.round(calNum),
+          protein: Number(protNum.toFixed(1)),
+          carbs: Number(carbNum.toFixed(1)),
+          fats: Number(fatNum.toFixed(1)),
+          fiber: Number(fibNum.toFixed(1)),
+        };
+        const deduped = [nextItem, ...recentRaw.filter((r: any) => r.name !== nextItem.name)].slice(0, 6);
+        localStorage.setItem('bitelog_recent_meals', JSON.stringify(deduped));
+      } catch {}
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to save entry.');
     } finally {
@@ -510,6 +525,39 @@ export const AddEntry: React.FC = () => {
       />
 
       <div className="dashboard-card p-5 md:p-6 space-y-4">
+        {/* 1-Tap Recent / Favorite Meals Strip */}
+        {(() => {
+          let recents: any[] = [];
+          try {
+            recents = JSON.parse(localStorage.getItem('bitelog_recent_meals') || '[]');
+          } catch {}
+          if (recents.length === 0) return null;
+          return (
+            <div className="space-y-1.5">
+              <div className="text-[10.5px] font-bold text-slate-500 uppercase tracking-wider">⚡ 1-Tap Recent Meals</div>
+              <div className="flex gap-1.5 overflow-x-auto pb-1">
+                {recents.map((m, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setDetectedDishName(m.name);
+                      setCalories(String(m.kcal));
+                      setProtein(String(m.protein));
+                      setCarbs(String(m.carbs));
+                      setFats(String(m.fats));
+                      setFiber(String(m.fiber));
+                    }}
+                    className="shrink-0 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold hover:bg-emerald-100"
+                  >
+                    {m.name} ({m.kcal} kcal)
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Top Mode Selector: Food Plate vs. Protein Bar / Powder Packet */}
         <div className="grid grid-cols-2 p-1 bg-slate-100/90 rounded-2xl border border-slate-200/80">
           <button
@@ -805,6 +853,12 @@ export const AddEntry: React.FC = () => {
                       key={d.id}
                       type="button"
                       onClick={() => {
+                        // Save local user correction for future learning
+                        try {
+                          const corr = JSON.parse(localStorage.getItem('bitelog_dish_corrections') || '{}');
+                          if (detectedDishId) corr[detectedDishId] = d.id;
+                          localStorage.setItem('bitelog_dish_corrections', JSON.stringify(corr));
+                        } catch {}
                         handleRecalculateDish(d.id, d.default_pieces);
                         setShowDishSearch(false);
                         setDishSearchQuery('');
@@ -817,9 +871,29 @@ export const AddEntry: React.FC = () => {
                           {d.items_included.join(' • ')}
                         </div>
                       </div>
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded shrink-0 ml-2">
-                        {d.default_pieces} {d.unit_name}
-                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                        <span
+                          onClick={(ev) => {
+                            ev.stopPropagation();
+                            const addRes = LocalFoodVision.calculateForDish(d.id, d.default_pieces, plateSize, cookingStyle);
+                            setDetectedDishName((prev) => (prev ? `${prev} + ${d.name}` : d.name));
+                            setDetectedItems((prev) => [...prev, d.name]);
+                            setCalories((prev) => String(Math.round((parseFloat(prev) || 0) + addRes.calories_kcal)));
+                            setProtein((prev) => String(Number(((parseFloat(prev) || 0) + addRes.protein_g).toFixed(1))));
+                            setCarbs((prev) => String(Number(((parseFloat(prev) || 0) + addRes.carbs_g).toFixed(1))));
+                            setFats((prev) => String(Number(((parseFloat(prev) || 0) + addRes.fats_g).toFixed(1))));
+                            setFiber((prev) => String(Number(((parseFloat(prev) || 0) + addRes.fiber_g).toFixed(1))));
+                            setShowDishSearch(false);
+                            setDishSearchQuery('');
+                          }}
+                          className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded hover:bg-blue-100"
+                        >
+                          + Add to Plate
+                        </span>
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                          {d.default_pieces} {d.unit_name}
+                        </span>
+                      </div>
                     </button>
                   ))}
                 </div>
@@ -964,7 +1038,7 @@ export const AddEntry: React.FC = () => {
                   type="button"
                   onClick={() => {
                     setSelectedPacketPresetId(preset.id);
-                    runPacketAnalysis(selectedFile, packetQuantity, preset.id);
+                    runPacketAnalysis(null, packetQuantity, preset.id);
                   }}
                   className={`pill-tactile px-2 py-1 rounded-lg text-[10px] font-bold border ${
                     selectedPacketPresetId === preset.id

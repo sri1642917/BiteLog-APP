@@ -56,6 +56,16 @@ export const Dashboard: React.FC = () => {
   const [summary, setSummary] = useState<DashboardSummary>(ZERO_SUMMARY);
   const [showAddChoice, setShowAddChoice] = useState(false);
   const [showLiveCamera, setShowLiveCamera] = useState(false);
+  const [waterMl, setWaterMl] = useState<number>(() => {
+    const k = `bitelog_water_${getLocalDateString()}`;
+    return parseInt(localStorage.getItem(k) || '0', 10) || 0;
+  });
+
+  const handleAddWater = (delta: number) => {
+    const next = Math.max(0, waterMl + delta);
+    setWaterMl(next);
+    localStorage.setItem(`bitelog_water_${getLocalDateString()}`, String(next));
+  };
 
   const directUploadInputRef = useRef<HTMLInputElement>(null);
 
@@ -212,6 +222,60 @@ export const Dashboard: React.FC = () => {
               style={{ width: `${Math.min(100, protPercent)}%` }}
             ></div>
           </div>
+        </div>
+      </div>
+
+      {/* ================= 2B. CARBS / FATS / FIBER + WATER INTAKE ================= */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="bg-white rounded-2xl p-3 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+          <div className="text-[10px] font-semibold text-slate-400">Carbs</div>
+          <div className="text-sm font-bold text-slate-900 mt-0.5">
+            {Math.round(summary.recent_entries.reduce((s, e) => s + (e.carbs_g || 0), 0))}g
+          </div>
+          <div className="w-full h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+            <div className="h-full bg-amber-400 rounded-full" style={{ width: `${Math.min(100, Math.round((summary.recent_entries.reduce((s, e) => s + (e.carbs_g || 0), 0) / 260) * 100))}%` }} />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-3 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+          <div className="text-[10px] font-semibold text-slate-400">Fats</div>
+          <div className="text-sm font-bold text-slate-900 mt-0.5">
+            {Math.round(summary.recent_entries.reduce((s, e) => s + (e.fats_g || 0), 0))}g
+          </div>
+          <div className="w-full h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+            <div className="h-full bg-rose-400 rounded-full" style={{ width: `${Math.min(100, Math.round((summary.recent_entries.reduce((s, e) => s + (e.fats_g || 0), 0) / 70) * 100))}%` }} />
+          </div>
+        </div>
+        <div className="bg-white rounded-2xl p-3 border border-slate-100 shadow-[0_2px_10px_rgba(0,0,0,0.02)]">
+          <div className="text-[10px] font-semibold text-slate-400">Fiber</div>
+          <div className="text-sm font-bold text-slate-900 mt-0.5">
+            {Math.round(summary.recent_entries.reduce((s, e) => s + (e.fiber_g || 0), 0))}g
+          </div>
+          <div className="w-full h-1.5 bg-slate-100 rounded-full mt-1.5 overflow-hidden">
+            <div className="h-full bg-teal-500 rounded-full" style={{ width: `${Math.min(100, Math.round((summary.recent_entries.reduce((s, e) => s + (e.fiber_g || 0), 0) / 30) * 100))}%` }} />
+          </div>
+        </div>
+      </div>
+
+      <div className="bg-white rounded-2xl p-3.5 border border-slate-100 shadow-[0_2px_12px_rgba(0,0,0,0.03)] flex items-center justify-between gap-3">
+        <div>
+          <div className="text-xs font-bold text-slate-800">💧 Water Intake</div>
+          <div className="text-[11px] text-slate-500">{waterMl} / 2,500 ml ({Math.min(100, Math.round((waterMl / 2500) * 100))}%)</div>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleAddWater(-250)}
+            className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200"
+          >
+            -250ml
+          </button>
+          <button
+            type="button"
+            onClick={() => handleAddWater(250)}
+            className="px-2.5 py-1 rounded-lg bg-sky-500 text-white text-xs font-bold hover:bg-sky-600"
+          >
+            +250ml
+          </button>
         </div>
       </div>
 
