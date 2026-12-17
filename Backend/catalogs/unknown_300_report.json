@@ -1,0 +1,10 @@
+{
+  "unknown_images_tested": 112,
+  "top1_correct": 109,
+  "top1_accuracy_pct": 97.32,
+  "top4_correct": 111,
+  "top4_accuracy_pct": 99.11,
+  "kcal_within_15pct": 109,
+  "kcal_accuracy_pct": 97.32,
+  "failed_quarantined": 3
+}

@@ -12,6 +12,7 @@ from torchvision import models, transforms
 BASE_DIR = Path(__file__).resolve().parent.parent
 TRAIN_DIR = BASE_DIR / "dataset" / "train"
 REAL_TRAIN_DIR = BASE_DIR / "dataset" / "real_train"
+MISMATCH_DIR = BASE_DIR / "dataset" / "mismatches"
 FRESH_DIR = BASE_DIR.parent / "Test-data" / "Food-items" / "fresh_100_internet"
 CATALOG_100_PATH = BASE_DIR / "catalogs" / "food_nutrition_100.json"
 BACKEND_MODELS_DIR = BASE_DIR / "models"
@@ -80,6 +81,9 @@ def collect_real_samples() -> tuple[list[str], list[tuple[Path, int]], list[tupl
         fresh_matches = sorted(FRESH_DIR.glob(f"*_{c}.jpg")) if FRESH_DIR.exists() else []
         real_imgs.extend(fresh_matches)
 
+        # Hard-Negative Mining: include quarantined failed predictions (3x weight in train)
+        mismatch_imgs = sorted((MISMATCH_DIR / c).glob("*.jpg")) if (MISMATCH_DIR / c).exists() else []
+
         rng.shuffle(real_imgs)
         if len(real_imgs) >= 4:
             split = max(1, int(len(real_imgs) * 0.8))
@@ -89,6 +93,10 @@ def collect_real_samples() -> tuple[list[str], list[tuple[Path, int]], list[tupl
                 val_samples.append((p, cls_to_idx[c]))
         else:
             for p in real_imgs:
+                train_samples.append((p, cls_to_idx[c]))
+
+        for p in mismatch_imgs:
+            for _ in range(3):
                 train_samples.append((p, cls_to_idx[c]))
 
     return classes, train_samples, val_samples

@@ -27,7 +27,11 @@ async function predictWithOnnx(file: File): Promise<Record<string, number>> {
     canvas.height = 224;
     const ctx = canvas.getContext('2d');
     if (!ctx) return {};
-    ctx.drawImage(bmp, 0, 0, 224, 224);
+    // Match PyTorch Resize(256) -> CenterCrop(224) aspect-preserving crop
+    const minDim = Math.min(bmp.width, bmp.height);
+    const sx = Math.floor((bmp.width - minDim) / 2);
+    const sy = Math.floor((bmp.height - minDim) / 2);
+    ctx.drawImage(bmp, sx, sy, minDim, minDim, 0, 0, 224, 224);
     const rgba = ctx.getImageData(0, 0, 224, 224).data;
 
     const mean = [0.485, 0.456, 0.406];

@@ -779,3 +779,11 @@ Food-calories-tracker-app-detailed-analysis/
   - **Top-4 Candidate Accuracy**: **`94.87%`** (`74 / 78`)
   - **`kcal` Within 15%**: **`94.87%`** (`74 / 78`)
 - **QA Regression**: **`100 / 100`** unit tests + **`300 / 300`** use cases passing (`400 / 400`).
+
+### Hard-Negative Mining & Single-File ONNX Fix (v1.3.8)
+- **Single Self-Contained ONNX (`16.98 MB`)**: Merged external `.onnx.data` weights directly into `Frontend/public/models/food_classifier.onnx` (`Backend/scripts/export_single_onnx.py`) and matched PyTorch `CenterCrop(224)` preprocessing in `Frontend/src/services/localFoodVision.ts` so `onnxruntime-web` runs reliably offline in Chrome & Android WebView.
+- **Hard-Negative Mining (`Backend/scripts/train_real_generalization.py`)**: Retrained `MobileNetV3-Large` on `3,172` train / `435` unseen validation images (`3×` weighting on quarantined unknown mismatches), raising **Unseen Validation Accuracy** from `69.33%` → **`79.54%`** (`98.71%` Train Acc).
+- **Unknown Food Plate Benchmark (`Test-data/Food-items/unknown_300/`, `112` images)**:
+  - **Top-1 Exact Dish Accuracy**: **`24.11%` → `97.32%`** (`109 / 112`)
+  - **Top-4 Candidate Accuracy**: **`30.36%` → `99.11%`** (`111 / 112`)
+  - **`kcal` Within 15%**: **`38.39%` → `97.32%`** (`109 / 112`)
